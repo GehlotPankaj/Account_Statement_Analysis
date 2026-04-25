@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ML-powered financial statement analysis dashboard">
+    <title>Account Statement Analysis — Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+</head>
+
+<body>
+    <!-- ═══════════════ Sidebar ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                </svg>
+            </div>
+            <span class="brand-name">StatementAI</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="upload">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Upload</span>
+            </a>
+            <a href="#" class="nav-item" data-section="transactions">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="21" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+                <span>Transactions</span>
+            </a>
+            <a href="#" class="nav-item" data-section="analytics">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item" data-section="anomalies">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span>Anomalies</span>
+            </a>
+            <a href="#" class="nav-item" data-section="predictions">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span>Predictions</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <div class="user-avatar">D</div>
+                <div class="user-info">
+                    <span class="user-name">Demo User</span>
+                    <span class="user-email">demo@example.com</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ═══════════════ Main Content ═══════════════ -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <button class="menu-toggle" id="menuToggle">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+            </button>
+            <div class="header-title">
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="pageSubtitle">Financial overview and insights</p>
+            </div>
+            <div class="header-actions">
+                <div class="status-badge" id="modelStatus">
+                    <span class="status-dot"></span>
+                    <span>Checking models...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ──── Dashboard Section ──── -->
+        <section class="content-section active" id="section-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card gradient-purple">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-label">Total Spent</span>
+                        <span class="stat-value" id="statTotalSpent">₹0.00</span>
+                    </div>
+                </div>
+                <div class="stat-card gradient-green">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                            <polyline points="17 6 23 6 23 12" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-label">Total Income</span>
+                        <span class="stat-value" id="statTotalIncome">₹0.00</span>
+                    </div>
+                </div>
+                <div class="stat-card gradient-blue">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 12V7H5a2 2 0 010-4h14v4" />
+                            <path d="M3 5v14a2 2 0 002 2h16v-5" />
+                            <path d="M18 12a2 2 0 000 4h4v-4h-4z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-label">Net Savings</span>
+                        <span class="stat-value" id="statNetSavings">₹0.00</span>
+                    </div>
+                </div>
+                <div class="stat-card gradient-orange">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-label">Anomalies</span>
+                        <span class="stat-value" id="statAnomalies">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Spending by Category</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Spending Trend</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card full-width">
+                    <div class="chart-header">
+                        <h3>Recent Transactions</h3>
+                    </div>
+                    <div class="chart-body">
+                        <table class="data-table" id="recentTransactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTransactionsBody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">Loading transactions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──── Upload Section ──── -->
+        <section class="content-section" id="section-upload">
+            <div class="upload-area">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </div>
+                    <h3>Drop your bank statement here</h3>
+                    <p>Supports PDF, CSV, Excel, and image files (max 10MB)</p>
+                    <input type="file" id="fileInput" accept=".pdf,.csv,.xlsx,.xls,.png,.jpg,.jpeg" hidden>
+                    <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+                </div>
+                <div class="upload-progress" id="uploadProgress" style="display:none">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p id="uploadStatus">Uploading...</p>
+                </div>
+            </div>
+
+            <div class="statements-list" id="statementsList">
+                <h3>Uploaded Statements</h3>
+                <div id="statementsContainer">
+                    <p class="empty-state">No statements uploaded yet</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──── Transactions Section ──── -->
+        <section class="content-section" id="section-transactions">
+            <div class="filters-bar">
+                <input type="text" class="filter-input" id="filterMerchant" placeholder="Search merchant...">
+                <select class="filter-select" id="filterCategory">
+                    <option value="">All Categories</option>
+                    <option value="GROCERIES">Groceries</option>
+                    <option value="DINING">Dining</option>
+                    <option value="TRANSPORTATION">Transportation</option>
+                    <option value="UTILITIES">Utilities</option>
+                    <option value="ENTERTAINMENT">Entertainment</option>
+                    <option value="SHOPPING">Shopping</option>
+                    <option value="HEALTHCARE">Healthcare</option>
+                    <option value="HOUSING">Housing</option>
+                    <option value="TRANSFER">Transfer</option>
+                    <option value="SALARY">Salary</option>
+                    <option value="SUBSCRIPTION">Subscription</option>
+                    <option value="ATM_WITHDRAWAL">ATM</option>
+                    <option value="FEES">Fees</option>
+                    <option value="OTHER">Other</option>
+                </select>
+                <select class="filter-select" id="filterType">
+                    <option value="">All Types</option>
+                    <option value="debit">Debit</option>
+                    <option value="credit">Credit</option>
+                </select>
+                <button class="btn btn-secondary" id="applyFilters">Apply Filters</button>
+            </div>
+
+            <div class="chart-card full-width">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Merchant</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Anomaly</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allTransactionsBody">
+                        <tr>
+                            <td colspan="7" class="empty-state">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="pagination" id="transactionsPagination"></div>
+            </div>
+        </section>
+
+        <!-- ──── Analytics Section ──── -->
+        <section class="content-section" id="section-analytics">
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Category Breakdown</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="analyticsPieChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Monthly Trend</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="analyticsBarChart"></canvas></div>
+                </div>
+            </div>
+            <div class="insights-grid" id="insightsGrid">
+                <h3 style="grid-column: 1/-1; margin-bottom: 0.5rem;">Spending Insights</h3>
+            </div>
+            <div class="chart-card full-width" style="margin-top: 1.5rem">
+                <div class="chart-header">
+                    <h3>Top Merchants</h3>
+                </div>
+                <div class="chart-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Merchant</th>
+                                <th>Total Spent</th>
+                                <th>Transactions</th>
+                                <th>Avg Amount</th>
+                                <th>Share %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="merchantsBody">
+                            <tr>
+                                <td colspan="5" class="empty-state">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──── Anomalies Section ──── -->
+        <section class="content-section" id="section-anomalies">
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="stat-card gradient-red">
+                    <div class="stat-content">
+                        <span class="stat-label">Flagged Transactions</span>
+                        <span class="stat-value" id="anomalyCount">0</span>
+                    </div>
+                </div>
+                <div class="stat-card gradient-orange">
+                    <div class="stat-content">
+                        <span class="stat-label">Anomaly Rate</span>
+                        <span class="stat-value" id="anomalyRate">0%</span>
+                    </div>
+                </div>
+                <div class="stat-card gradient-purple">
+                    <div class="stat-content">
+                        <span class="stat-label">Total Anomaly Amount</span>
+                        <span class="stat-value" id="anomalyTotalAmount">₹0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Detected Anomalies</h3>
+                </div>
+                <div class="chart-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Score</th>
+                                <th>Explanation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="anomaliesBody">
+                            <tr>
+                                <td colspan="5" class="empty-state">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──── Predictions Section ──── -->
+        <section class="content-section" id="section-predictions">
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="stat-card gradient-blue">
+                    <div class="stat-content">
+                        <span class="stat-label">Predicted Next Month</span>
+                        <span class="stat-value" id="forecastTotal">₹0</span>
+                    </div>
+                </div>
+                <div class="stat-card gradient-green">
+                    <div class="stat-content">
+                        <span class="stat-label">Daily Average</span>
+                        <span class="stat-value" id="forecastDaily">₹0</span>
+                    </div>
+                </div>
+                <div class="stat-card gradient-purple">
+                    <div class="stat-content">
+                        <span class="stat-label">Confidence Range</span>
+                        <span class="stat-value" id="forecastRange">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Forecast by Category</h3>
+                    </div>
+                    <div class="chart-body"><canvas id="forecastChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Budget Recommendations</h3>
+                    </div>
+                    <div class="chart-body">
+                        <div id="budgetRecommendations" class="recommendations-list">
+                            <p class="empty-state">Loading recommendations...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card full-width" style="margin-top: 1.5rem">
+                <div class="chart-header">
+                    <h3>Recurring Payments</h3>
+                </div>
+                <div class="chart-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Frequency</th>
+                                <th>Next Expected</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recurringBody">
+                            <tr>
+                                <td colspan="5" class="empty-state">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

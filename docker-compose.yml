@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./data/statements.db
+      - SECRET_KEY=dev-secret-key
+      - UPLOAD_DIR=data/raw
+      - MODEL_PATH=app/static/models
+    volumes:
+      - ./data:/app/data
+      - ./app/static/models:/app/app/static/models
+    restart: unless-stopped
+
+volumes:
+  app_data:
